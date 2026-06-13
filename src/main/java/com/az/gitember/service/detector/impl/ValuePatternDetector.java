@@ -91,7 +91,7 @@ public class ValuePatternDetector implements Detector {
 
             new PatternRule(
                     // Catches standard 64-character hex strings often used for private keys
-                    Pattern.compile("\\b[a-fA-F0-0]{64}\\b"),
+                    Pattern.compile("\\b[a-fA-F0-9]{64}\\b"),
                     "Generic Hex Private Key",
                     Confidence.LOW // High false-positive rate, use with variable name checks
             ),

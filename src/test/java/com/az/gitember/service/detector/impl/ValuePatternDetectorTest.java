@@ -210,17 +210,33 @@ class ValuePatternDetectorTest {
     // --- Generic Hex Private Key ---
 
     @Test
-    void detect_hexKey_bug_charClass0to0_onlyMatchesZeroDigit() {
-        // NOTE: The pattern uses [a-fA-F0-0]{64} — the range 0-0 means only the char '0',
-        // so digits 1-9 are NOT matched. This test documents the actual (buggy) behavior.
+    void detect_hexKey_matchesAllHexDigits() {
         String allZeroHex = "0".repeat(64);
         List<Finding> f = detector.detect(ctx(allZeroHex));
         assertFalse(findingsByDescription(f, "Generic Hex Private Key").isEmpty(),
-                "Should match 64-char string of '0' (only digit in the broken char class)");
+                "Should match 64-char string of '0'");
 
         String realHex = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2";
-        assertTrue(findingsByDescription(detector.detect(ctx(realHex)), "Generic Hex Private Key").isEmpty(),
-                "Should NOT match real hex with digits 1-9 due to [0-0] bug in pattern");
+        assertFalse(findingsByDescription(detector.detect(ctx(realHex)), "Generic Hex Private Key").isEmpty(),
+                "Should match real hex string containing digits 1-9");
+
+        String upperHex = "A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6A1B2";
+        assertFalse(findingsByDescription(detector.detect(ctx(upperHex)), "Generic Hex Private Key").isEmpty(),
+                "Should match uppercase hex string");
+    }
+
+    @Test
+    void detect_hexKey_tooShort_notDetected() {
+        String shortHex = "a1b2c3d4e5f6";
+        assertTrue(findingsByDescription(detector.detect(ctx(shortHex)), "Generic Hex Private Key").isEmpty(),
+                "Should not match hex string shorter than 64 characters");
+    }
+
+    @Test
+    void detect_hexKey_nonHexChars_notDetected() {
+        String nonHex = "g".repeat(64);
+        assertTrue(findingsByDescription(detector.detect(ctx(nonHex)), "Generic Hex Private Key").isEmpty(),
+                "Should not match string containing non-hex characters");
     }
 
     // --- MongoDB Connection String ---
